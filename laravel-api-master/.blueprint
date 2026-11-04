@@ -1,10 +1,68 @@
 created:
-    - database/factories/CategoryFactory.php
-    - database/factories/PostFactory.php
-    - database/migrations/2026_10_28_122859_create_categories_table.php
-    - database/migrations/2026_10_28_122900_create_posts_table.php
-    - app/Models/Category.php
-    - app/Models/Post.php
+    - database/factories/UsuarioFactory.php
+    - database/factories/EntrenadorFactory.php
+    - database/factories/ClienteFactory.php
+    - database/factories/MarcaFuerzaFactory.php
+    - database/factories/EjercicioFactory.php
+    - database/factories/RutinaFactory.php
+    - database/factories/EjercicioRutinaFactory.php
+    - database/factories/MedicionCorporalFactory.php
+    - database/factories/FotoProgresoFactory.php
+    - database/factories/MensajeFactory.php
+    - database/factories/AlimentoFactory.php
+    - database/factories/DietaFactory.php
+    - database/factories/ComidaDietaFactory.php
+    - database/factories/RegistroDiarioFactory.php
+    - database/factories/RegistroEjercicioFactory.php
+    - database/factories/RegistroComidaFactory.php
+    - database/migrations/2026_11_04_200508_create_usuarios_table.php
+    - database/migrations/2026_11_04_200509_create_entrenadors_table.php
+    - database/migrations/2026_11_04_200510_create_clientes_table.php
+    - database/migrations/2026_11_04_200511_create_marca_fuerzas_table.php
+    - database/migrations/2026_11_04_200512_create_ejercicios_table.php
+    - database/migrations/2026_11_04_200513_create_rutinas_table.php
+    - database/migrations/2026_11_04_200514_create_ejercicio_rutinas_table.php
+    - database/migrations/2026_11_04_200515_create_medicion_corporals_table.php
+    - database/migrations/2026_11_04_200516_create_foto_progresos_table.php
+    - database/migrations/2026_11_04_200517_create_mensajes_table.php
+    - database/migrations/2026_11_04_200518_create_alimentos_table.php
+    - database/migrations/2026_11_04_200519_create_dietas_table.php
+    - database/migrations/2026_11_04_200520_create_comida_dietas_table.php
+    - database/migrations/2026_11_04_200521_create_registro_diarios_table.php
+    - database/migrations/2026_11_04_200522_create_registro_ejercicios_table.php
+    - database/migrations/2026_11_04_200523_create_registro_comidas_table.php
+    - app/Models/Usuario.php
+    - app/Models/Entrenador.php
+    - app/Models/Cliente.php
+    - app/Models/Marca_fuerza.php
+    - app/Models/Ejercicio.php
+    - app/Models/Rutina.php
+    - app/Models/Ejercicio_rutina.php
+    - app/Models/Medicion_corporal.php
+    - app/Models/Foto_progreso.php
+    - app/Models/Mensaje.php
+    - app/Models/Alimento.php
+    - app/Models/Dieta.php
+    - app/Models/Comida_dieta.php
+    - app/Models/Registro_diario.php
+    - app/Models/Registro_ejercicio.php
+    - app/Models/Registro_comida.php
 models:
     Category: { name: 'string nullable', user_id: 'id:user' }
     Post: { title: 'string nullable', description: 'text nullable', user_id: 'id:user', category_id: 'id:category' }
+    Usuario: { nombre: string, email: string, contrasena: string, rol: string, telefono: string, relationships: { hasOne: 'Entrenador, Cliente' } }
+    Entrenador: { usuario_id: 'id:usuario', relationships: { belongsTo: Usuario, hasMany: Cliente } }
+    Cliente: { usuario_id: 'id:usuario', entrenador_id: 'id:entrenador', fecha_nacimiento: date, genero: string, dni: string, direccion: string, codigo_postal: string, altura: 'decimal:5,2', nivel_actividad: string, tarifa: 'decimal:8,2', metodo_pago: string, relationships: { belongsTo: 'Usuario, Entrenador', hasMany: 'Marca_fuerza, Rutina, Medicion_corporal, Foto_progreso, Mensaje, Dieta, Registro_diario' } }
+    Marca_fuerza: { cliente_id: 'id:cliente', ejercicio_id: 'id:ejercicio', fecha: date, peso: 'decimal:5,2', relationships: { belongsTo: 'Cliente, Ejercicio' } }
+    Ejercicio: { nombre: string, grupo_muscular: string, relationships: { hasMany: 'Marca_fuerza, Ejercicio_rutina' } }
+    Rutina: { cliente_id: 'id:cliente', nombre: string, descripcion: 'text nullable', relationships: { belongsTo: Cliente, hasMany: Ejercicio_rutina } }
+    Ejercicio_rutina: { rutina_id: 'id:rutina', ejercicio_id: 'id:ejercicio', dia: string, series: integer, repeticiones: integer, peso_objetivo: 'decimal:5,2', descanso: string, relationships: { belongsTo: 'Rutina, Ejercicio', hasMany: Registro_ejercicio } }
+    Medicion_corporal: { cliente_id: 'id:cliente', fecha: date, peso: 'decimal:5,2', porcentaje_grasa: 'decimal:4,2', masa_muscular: 'decimal:5,2', relationships: { belongsTo: Cliente } }
+    Foto_progreso: { cliente_id: 'id:cliente', fecha: date, semana: integer, url: string, relationships: { belongsTo: Cliente } }
+    Mensaje: { cliente_id: 'id:cliente', contenido: text, fecha_envio: datetime, leido: boolean, de_entrenador: boolean, relationships: { belongsTo: Cliente } }
+    Alimento: { nombre: string, kcal: 'decimal:6,2', proteinas: 'decimal:5,2', carbohidratos: 'decimal:5,2', grasas: 'decimal:5,2', relationships: { hasMany: Comida_dieta } }
+    Dieta: { cliente_id: 'id:cliente', nombre: string, observaciones: 'text nullable', kcal_objetivo: 'decimal:6,2', relationships: { belongsTo: Cliente, hasMany: Comida_dieta } }
+    Comida_dieta: { dieta_id: 'id:dieta', alimento_id: 'id:alimento', dia: string, tipo_comida: string, cantidad: 'decimal:6,2', relationships: { belongsTo: 'Dieta, Alimento', hasMany: Registro_comida } }
+    Registro_diario: { cliente_id: 'id:cliente', fecha: date, cerrado: boolean, relationships: { belongsTo: Cliente, hasMany: 'Registro_ejercicio, Registro_comida' } }
+    Registro_ejercicio: { registro_diario_id: 'id:registro_diario', ejercicio_rutina_id: 'id:ejercicio_rutina', series_completadas: integer, relationships: { belongsTo: 'Registro_diario, Ejercicio_rutina' } }
+    Registro_comida: { registro_diario_id: 'id:registro_diario', comida_dieta_id: 'id:comida_dieta', completada: boolean, relationships: { belongsTo: 'Registro_diario, Comida_dieta' } }
