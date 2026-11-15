@@ -4,92 +4,73 @@ models:
     email: string
     contrasena: string
     rol: string
-    telefono: string
-    relationships:
-      hasOne: Entrenador, Cliente
-  
-  Entrenador:
-    usuario_id: id:usuario
+    telefono: string nullable
+    entrenador_id: id:usuario nullable
+    fecha_nacimiento: date nullable
+    genero: string nullable
+    dni: string nullable
+    direccion: string nullable
+    codigo_postal: string nullable
+    altura: decimal:5,2 nullable
+    nivel_actividad: string nullable
+    tarifa: decimal:8,2 nullable
+    metodo_pago: string nullable
     relationships:
       belongsTo: Usuario
-      hasMany: Cliente
-  
-  Cliente:
-    usuario_id: id:usuario
-    entrenador_id: id:entrenador
-    fecha_nacimiento: date
-    genero: string
-    dni: string
-    direccion: string
-    codigo_postal: string
-    altura: decimal:5,2
-    nivel_actividad: string
-    tarifa: decimal:8,2
-    metodo_pago: string
-    relationships:
-      belongsTo: Usuario, Entrenador
-      hasMany: Marca_fuerza, Rutina, Medicion_corporal, Foto_progreso, Mensaje, Dieta, Registro_diario 
+      hasMany: Usuario, Rutina, Medicion, Foto_progreso, Mensaje, Dieta, Registro_diario
 
-  Marca_fuerza:
-    cliente_id: id:cliente
-    ejercicio_id: id:ejercicio
-    fecha: date
-    peso: decimal:5,2
+  Rutina:
+    cliente_id: id:usuario
+    nombre: string
+    descripcion: text nullable
     relationships:
-      belongsTo: Cliente, Ejercicio
-  
+      belongsTo: Usuario
+      hasMany: Ejercicio_rutina
+
   Ejercicio:
     nombre: string
     grupo_muscular: string
     relationships:
-      hasMany: Marca_fuerza, Ejercicio_rutina
+      hasMany: Medicion, Ejercicio_rutina
 
-  Rutina:
-    cliente_id: id:cliente
-    nombre: string
-    descripcion: text nullable
-    relationships:
-      belongsTo: Cliente
-      hasMany: Ejercicio_rutina
-  
   Ejercicio_rutina:
     rutina_id: id:rutina
     ejercicio_id: id:ejercicio
     dia: string
     series: integer
     repeticiones: integer
-    peso_objetivo: decimal:5,2
+    peso_objetivo: decimal:5,2 nullable
     descanso: string
     relationships:
       belongsTo: Rutina, Ejercicio
-      hasMany: Registro_ejercicio
-  
-  Medicion_corporal:
-    cliente_id: id:cliente
+      hasMany: Registro_item
+
+  Medicion:
+    cliente_id: id:usuario
+    ejercicio_id: id:ejercicio nullable
     fecha: date
-    peso: decimal:5,2
-    porcentaje_grasa: decimal:4,2
-    masa_muscular: decimal:5,2
+    tipo: string
+    valor: decimal:6,2
     relationships:
-      belongsTo: Cliente
-  
+      belongsTo: Usuario, Ejercicio
+
   Foto_progreso:
-    cliente_id: id:cliente
+    cliente_id: id:usuario
     fecha: date
     semana: integer
     url: string
     relationships:
-      belongsTo: Cliente
-  
+      belongsTo: Usuario
+
   Mensaje:
-    cliente_id: id:cliente
+    cliente_id: id:usuario
     contenido: text
     fecha_envio: datetime
     leido: boolean
     de_entrenador: boolean
-    relationships: 
-      belongsTo: Cliente
-  
+    relationships:
+      belongsTo: Usuario
+
   Alimento:
     nombre: string
     kcal: decimal:6,2
@@ -98,16 +79,16 @@ models:
     grasas: decimal:5,2
     relationships:
       hasMany: Comida_dieta
-  
+
   Dieta:
-    cliente_id: id:cliente
+    cliente_id: id:usuario
     nombre: string
     observaciones: text nullable
-    kcal_objetivo: decimal:6,2
+    Kcal_objetivo: decimal:6,2
     relationships:
-      belongsTo: Cliente
+      belongsTo: Usuario
       hasMany: Comida_dieta
-  
+
   Comida_dieta:
     dieta_id: id:dieta
     alimento_id: id:alimento
@@ -116,26 +97,21 @@ models:
     cantidad: decimal:6,2
     relationships:
       belongsTo: Dieta, Alimento
-      hasMany: Registro_comida
+      hasMany: Registro_item
 
   Registro_diario:
-    cliente_id: id:cliente
+    cliente_id: id:usuario
     fecha: date
     cerrado: boolean
     relationships:
-      belongsTo: Cliente
-      hasMany: Registro_ejercicio, Registro_comida
+      belongsTo: Usuario
+      hasMany: Registro_item
 
-  Registro_ejercicio:
+  Registro_item:
     registro_diario_id: id:registro_diario
-    ejercicio_rutina_id: id:ejercicio_rutina
-    series_completadas: integer
-    relationships: 
-      belongsTo: Registro_diario, Ejercicio_rutina
-  
-  Registro_comida:
-    registro_diario_id: id:registro_diario
-    comida_dieta_id: id:comida_dieta
-    completada: boolean
+    ejercicio_rutina_id: id:ejercicio_rutina nullable
+    comida_dieta_id: id:comida_dieta nullable
+    series_completada: integer nullable
+    completado: boolean
     relationships:
-      belongsTo: Registro_diario, Comida_dieta
+      belongsTo: Registro_diario, Ejercicio_rutina, Comida_dieta
