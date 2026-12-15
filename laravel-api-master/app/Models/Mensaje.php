@@ -2,19 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Mensaje extends Model
 {
-    use HasFactory;
+    // Laravel pluraliza en inglés, así que indicamos el nombre de la tabla a mano
+    protected $table = 'mensajes';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
     protected $fillable = [
         'cliente_id',
         'contenido',
@@ -23,15 +18,9 @@ class Mensaje extends Model
         'de_entrenador',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'id' => 'integer',
             'cliente_id' => 'integer',
             'fecha_envio' => 'datetime',
             'leido' => 'boolean',
@@ -41,6 +30,6 @@ class Mensaje extends Model
 
     public function cliente(): BelongsTo
     {
-        return $this->belongsTo(Cliente::class);
+        return $this->belongsTo(Usuario::class, 'cliente_id');
     }
 }

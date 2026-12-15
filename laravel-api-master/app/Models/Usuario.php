@@ -2,46 +2,83 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Usuario extends Model
 {
-    use HasFactory;
+    // Laravel pluraliza en inglés, así que indicamos el nombre de la tabla a mano
+    protected $table = 'usuarios';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
     protected $fillable = [
         'nombre',
         'email',
         'contrasena',
         'rol',
         'telefono',
+        'entrenador_id',
+        'fecha_nacimiento',
+        'genero',
+        'dni',
+        'direccion',
+        'codigo_postal',
+        'altura',
+        'nivel_actividad',
+        'tarifa',
+        'metodo_pago',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $hidden = ['contrasena'];
+
     protected function casts(): array
     {
         return [
-            'id' => 'integer',
+            'entrenador_id' => 'integer',
+            'fecha_nacimiento' => 'date',
+            'altura' => 'float',
+            'tarifa' => 'float',
+            'contrasena' => 'hashed',
         ];
     }
 
-    public function entrenador(): HasOne
+    public function entrenador(): BelongsTo
     {
-        return $this->hasOne(Entrenador::class);
+        return $this->belongsTo(Usuario::class, 'entrenador_id');
     }
 
-    public function cliente(): HasOne
+    public function clientes(): HasMany
     {
-        return $this->hasOne(Cliente::class);
+        return $this->hasMany(Usuario::class, 'entrenador_id');
+    }
+
+    public function rutinas(): HasMany
+    {
+        return $this->hasMany(Rutina::class, 'cliente_id');
+    }
+
+    public function mediciones(): HasMany
+    {
+        return $this->hasMany(Medicion::class, 'cliente_id');
+    }
+
+    public function fotosProgreso(): HasMany
+    {
+        return $this->hasMany(FotoProgreso::class, 'cliente_id');
+    }
+
+    public function mensajes(): HasMany
+    {
+        return $this->hasMany(Mensaje::class, 'cliente_id');
+    }
+
+    public function dietas(): HasMany
+    {
+        return $this->hasMany(Dieta::class, 'cliente_id');
+    }
+
+    public function registrosDiarios(): HasMany
+    {
+        return $this->hasMany(RegistroDiario::class, 'cliente_id');
     }
 }
